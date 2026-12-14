@@ -9,3 +9,9 @@ CSV: https://raw.githubusercontent.com/luka3117/ClassData/master/GifuShotoku/EIA
 Run in Colab or locally: `uv run --with numpy --with pandas --with matplotlib --with scikit-learn python logistic_analysis.py`.
 The model uses SNS only, excluding ID. Stratified 70/30 split (seed 42), fit on training data, evaluate thresholds 0.5 and 0.7 on the same test set. Threshold comparison is illustrative, not threshold optimization. Confusion matrices use actual rows / predicted columns, ordered 0,1. sklearn logistic regression uses its default L2 regularization.
 Existing GifuShotoku/sns_data.csv remains unchanged.
+
+## PCA exercise
+
+Reuse the existing fictional 10-student, seven-subject dataset without duplication or modification: https://raw.githubusercontent.com/luka3117/ClassData/master/GifuShotoku/score.csv
+
+The name column is an identifier, not a numeric feature. Run `uv run --with numpy --with pandas --with matplotlib --with scikit-learn python pca_analysis.py`. The script compares standardized and unscaled (centered) PCA, prints all explained variance ratios, PC1/PC2 weights and correlation loadings, and saves labeled score/variance charts, correlation-loading plots and CSV tables. Full SVD is deterministic; no random split is required for this descriptive PCA. Component signs are aligned with the lecture for readability. Browser/Colab and Python execution still require verification.
