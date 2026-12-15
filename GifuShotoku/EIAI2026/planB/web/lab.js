@@ -265,12 +265,14 @@ function updateThreshold() {
 function setThreshold(value) {
   threshold = Math.min(scoreLimits[1], Math.max(scoreLimits[0], value));
   slider.value = threshold;
-  numericThreshold.value = String(Number(threshold.toFixed(4)));
+  numericThreshold.value = String(threshold);
   updateThreshold();
 }
 slider.addEventListener("input", () => setThreshold(Number(slider.value)));
 numericThreshold.addEventListener("change", () => {
-  setThreshold(Number.isFinite(numericThreshold.valueAsNumber) ? numericThreshold.valueAsNumber : threshold);
+  // Use the same numeric conversion as the exported scores to preserve exact ties.
+  const value = numericThreshold.value === "" ? NaN : Number(numericThreshold.value);
+  setThreshold(Number.isFinite(value) ? value : threshold);
 });
 byId("threshold-reset").addEventListener("click", () => setThreshold(metrics.threshold));
 
