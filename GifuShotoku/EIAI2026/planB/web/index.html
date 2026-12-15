@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>音の異常検知 | AI実践演習Ⅰ</title>
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="data.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="course">AI実践演習Ⅰ</p>
+    <h1>音の異常検知</h1>
+    <p>玩具車の実録音を聴き、波形から「異常」と判定するまでをたどります。</p>
+    <nav aria-label="ページ内の演習">
+      <a href="#sounds">音と波形</a><a href="#features">特徴量</a><a href="#pca">PCA</a><a href="#threshold">しきい値</a> <a href="student.html">ワークシート</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p>ブラウザで JavaScript を有効にすると演習を操作できます。</p></noscript>
+  <section id="sounds" aria-labelledby="sounds-title">
+    <h2 id="sounds-title">同じ玩具車の音を比べる</h2>
+    <p>2本とも DCASE 2020 ToyCar <code>id_02</code> の実録音です。手元の指定ファイルを選ぶと再生できます。選んだ音源はブラウザ内で照合・再生され、送信されません。音源が手元にない場合は、下の図で比較できます。</p>
+    <div class="grid two">
+      <div class="panel audio-panel">
+        <label for="clip-normal">正常音の WAV</label>
+        <small id="name-normal"></small>
+        <input id="clip-normal" type="file" accept=".wav,audio/wav">
+        <audio id="audio-normal" controls preload="none" aria-label="正常音"></audio>
+        <small id="status-normal" role="status">音源は未選択です。</small>
+      </div>
+      <div class="panel audio-panel">
+        <label for="clip-anomaly">異常音の WAV</label>
+        <small id="name-anomaly"></small>
+        <input id="clip-anomaly" type="file" accept=".wav,audio/wav">
+        <audio id="audio-anomaly" controls preload="none" aria-label="異常音"></audio>
+        <small id="status-anomaly" role="status">音源は未選択です。</small>
+      </div>
+    </div>
+    <label for="signal-view">図の種類</label>
+    <select id="signal-view">
+      <option value="wave">波形</option><option value="spec">スペクトログラム</option><option value="mel">Log-Mel スペクトログラム</option>
+    </select>
+    <figure>
+      <img id="signal-image" src="figures/01_waveforms.png" alt="正常音と異常音の振幅を同じ時間軸で比較した波形">
+      <figcaption id="signal-caption">横軸は時間、縦軸は振幅。左右は同じ時間・振幅の目盛です。</figcaption>
+    </figure>
+    <p class="question">同じ時刻を見たとき、波形とスペクトログラムからそれぞれ何が分かりますか。</p>
+  </section>
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">音声1本を行列の1行にする</h2>
+    <p>短い区間ごとのパワーを128の Mel 帯域にまとめます。各帯域の時間平均と標準偏差を求めると、1本の音声から256個の数が得られます。</p>
+    <fieldset id="feature-type">
+      <legend>表に表示する特徴量</legend>
+      <label><input type="radio" name="feature" value="1" checked> 時間平均</label>
+      <label><input type="radio" name="feature" value="2"> 時間方向の標準偏差</label>
+    </fieldset>
+    <div class="table-scroll"><table id="feature-table"><caption></caption><thead></thead><tbody></tbody></table></div>
+    <p class="question">ある帯域で平均が近い2本でも、標準偏差が違うときは時間変化にどんな違いが考えられますか。</p>
+  </section>
+  <section id="pca" aria-labelledby="pca-title">
+    <h2 id="pca-title">PCA で音声を点として見る</h2>
+    <p>軸は正常な学習音の特徴量から作りました。1点は1本の音声です。表示を切り替え、点か一覧から音声を選んで座標を確認してください。</p>
+    <fieldset id="pca-filters">
+      <legend>表示する音声</legend>
+      <label><input type="checkbox" value="train" checked> 学習・正常</label>
+      <label><input type="checkbox" value="calibration"> 校正・正常</label>
+      <label><input type="checkbox" value="test-normal" checked> テスト・正常</label>
+      <label><input type="checkbox" value="test-anomaly" checked> テスト・異常</label>
+    </fieldset>
+    <canvas id="pca-plot" class="plot" role="img" aria-label="実録音の第1・第2主成分の散布図。座標は下の一覧でも確認できます。"></canvas>
+    <label for="pca-choice">確認する音声</label>
+    <select id="pca-choice"></select>
+    <p id="pca-info" role="status"></p>
+    <p class="question">正常音と異常音の点が重なる領域があります。この2軸だけで判定できるでしょうか。</p>
+  </section>
+  <section id="threshold" aria-labelledby="threshold-title">
+    <h2 id="threshold-title">しきい値で判定がどう変わるか</h2>
+    <p>スコアは正常学習音の近い5件への平均距離です。しきい値を超えた音を異常と判定します。初期値は独立した正常校正音80本の95パーセンタイルです。</p>
+    <div class="panel controls">
+      <label for="threshold-range">しきい値</label>
+      <input id="threshold-range" type="range" step="any">
+      <output id="threshold-value" for="threshold-range"></output>
+      <label for="threshold-number">数値入力</label>
+      <input id="threshold-number" type="number" step="any" inputmode="decimal">
+      <button id="threshold-reset" type="button">校正値に戻す</button>
+    </div>
+    <canvas id="score-plot" class="plot" role="img" aria-label="校正・テストの異常スコアとしきい値。テスト判定数は直後の表で確認できます。"></canvas>
+    <div class="grid results">
+      <table id="confusion">
+        <caption>テスト80本の混同行列（単位は本）</caption>
+        <thead><tr><th scope="col">実際の条件</th><th scope="col">正常と判定</th><th scope="col">異常と判定</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">正常</th><td id="tn"></td><td id="fp"></td></tr>
+          <tr><th scope="row">異常</th><td id="fn"></td><td id="tp"></td></tr>
+        </tbody>
+      </table>
+      <div class="panel"><p id="rates" role="status"></p><p>しきい値の操作は、誤警報と見逃しの関係を見るための演習です。正式な評価には校正値を使います。</p></div>
+    </div>
+    <p class="question">見逃しを減らすとき、誤警報はどう変わりましたか。2つの値と件数で説明してください。</p>
+  </section>
+</main>
+<footer class="wrap">
+  <p>出典は NTT Corporation・Hitachi, Ltd. の
+  <a href="https://doi.org/10.5281/zenodo.3678171">DCASE 2020 Challenge Task 2 Development Dataset</a>。
+  ToyCar（id_02）から作成した図・数値データは
+  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>。
+  波形の描画、周波数・dB 変換、特徴量の集計、PCA、異常スコアと混同行列の算出を行いました。</p>
+  <p>関連論文
+  <a href="https://arxiv.org/abs/1908.03299">ToyADMOS</a>、
+  <a href="https://arxiv.org/abs/1909.09347">MIMII</a>、
+  <a href="https://arxiv.org/abs/2006.05822">DCASE 2020 Task 2</a>。</p>
+  <p>この比較は玩具車のデータに基づきます。人の心音・呼吸音の診断性能を検証した実験ではありません。</p>
+</footer>
+</body>
+</html>

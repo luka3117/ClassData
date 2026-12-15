@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受講者用ワークシート | AI実践演習Ⅰ</title>
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header><div class="wrap"><p class="course">AI実践演習Ⅰ</p><h1>音の異常検知 ワークシート</h1>
+  <nav aria-label="教材"><a href="index.html">実験ラボを開く</a></nav>
+</div></header>
+<main class="wrap">
+  <section>
+    <h2>授業中に確認すること</h2>
+    <ol>
+      <li>講師の再生を聴き、正常音と異常音で気づいた違いを一語で記録する。聞き取りにくい場合は図から読み取る。</li>
+      <li>ラボの「音と波形」で表示を切り替える。波形とスペクトログラムの横軸・縦軸を説明する。</li>
+      <li>「特徴量」で、1行が表すものと「時間方向の標準偏差」の意味を説明する。</li>
+      <li>「PCA」で「テスト・正常」と「テスト・異常」を表示し、2群が重なる部分を1つ指す。</li>
+    </ol>
+  </section>
+  <section>
+    <h2>15分の演習</h2>
+    <ol>
+      <li><strong>予想（3分）</strong>　しきい値を下げると、誤警報と見逃しがどちらの方向に変わると思うか。</li>
+      <li><strong>操作（5分）</strong>　「しきい値」を開く。校正値、11、18の3つで行列を読み、しきい値と件数を記録する。スライダーで動かした後、数値入力で11と18に合わせられる。操作の後は「校正値に戻す」を押す。</li>
+      <li><strong>説明と検証（7分）</strong>　生成AIを使える場合は、記録した数値だけを渡して説明を作らせる。使えない場合はペアで説明を作る。誤警報と見逃しの説明がそれぞれ表と一致するか確かめる。</li>
+    </ol>
+    <div class="table-scroll"><table>
+      <caption>記録用。列の単位は本</caption>
+      <thead><tr><th scope="col">しきい値</th><th scope="col">正常 → 正常</th><th scope="col">正常 → 異常</th><th scope="col">異常 → 正常</th><th scope="col">異常 → 異常</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">校正値</th><td>　</td><td>　</td><td>　</td><td>　</td></tr>
+        <tr><th scope="row">約11</th><td>　</td><td>　</td><td>　</td><td>　</td></tr>
+        <tr><th scope="row">約18</th><td>　</td><td>　</td><td>　</td><td>　</td></tr>
+      </tbody>
+    </table></div>
+    <p class="question">生成AIへの指示例「行が実際の条件、列が予測です。スコアがしきい値を超えたら異常です。この2表から誤警報と見逃しの変化を、件数を引用して各1文で説明してください。」</p>
+  </section>
+  <section>
+    <h2>提出内容</h2>
+    <ul>
+      <li>3つの混同行列と、操作前の予想。</li>
+      <li>誤警報と見逃しの変化の説明（各1文）と、説明を確認した表のセル。</li>
+      <li>今日の玩具車の結果を心音・呼吸音に応用する前に、どんな別のデータで検証すべきか（1文）。</li>
+    </ul>
+    <p>用紙または授業で指定された方法で提出する。生成AIに渡すのは授業の数値と判定規則だけです。</p>
+  </section>
+</main>
+</body>
+</html>
